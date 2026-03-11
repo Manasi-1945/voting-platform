@@ -1,0 +1,128 @@
+.ballot-container {
+  max-width: 900px;
+  margin: auto;
+  padding: 60px 30px;
+}
+
+.ballot-container h2 {
+  text-align: center;
+  color: #d4af37;
+  margin-bottom: 30px;
+}
+
+.section {
+  background-color: #1e293b;
+  padding: 25px;
+  border-radius: 6px;
+  margin-bottom: 30px;
+  border: 1px solid #334155;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  background-color: #0f172a;
+  color: white;
+  border: 1px solid #334155;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #d4af37;
+}
+
+.candidate-form {
+  background-color: #1e293b;
+  padding: 25px;
+  border-radius: 6px;
+  margin-bottom: 25px;
+  border: 1px solid #334155;
+}
+
+.candidate-form h4 {
+  color: #d4af37;
+  margin-bottom: 15px;
+}
+
+.nota-card {
+  background-color: #111827;
+  padding: 20px;
+  border-radius: 6px;
+  border: 2px dashed #facc15;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.save-btn {
+  display: block;
+  margin: auto;
+  padding: 12px 30px;
+  background-color: #d4af37;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.save-btn:hover {
+  background-color: #bfa133;
+}
+.lock-msg {
+  color: #facc15;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup {
+  background-color: #1e293b;
+  padding: 30px;
+  border-radius: 6px;
+  width: 380px;
+  text-align: center;
+}
+
+.popup h3 {
+  color: #d4af37;
+}
+
+.popup-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.confirm-btn {
+  background-color: #22c55e;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background-color: #7f1d1d;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}

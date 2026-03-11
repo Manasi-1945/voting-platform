@@ -1,0 +1,59 @@
+.user-home {
+
+  min-height: 100vh;
+  background-color: #020617;
+  color: white;
+  text-align: center;
+  padding: 40px;
+
+}
+
+.user-home h1 {
+
+  margin-bottom: 40px;
+  color: #d4af37;
+
+}
+
+.election-section {
+
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+
+}
+
+.election-card {
+
+  width: 320px;
+  background-color: #1e293b;
+  padding: 30px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  cursor: pointer;
+  transition: 0.3s;
+
+}
+
+.election-card:hover {
+
+  transform: scale(1.05);
+  border-color: #d4af37;
+
+}
+
+.election-card h2 {
+
+  color: #d4af37;
+  margin-bottom: 20px;
+
+}
+
+.count-box {
+
+  font-size: 40px;
+  font-weight: bold;
+  color: #d4af37;
+
+}

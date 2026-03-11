@@ -1,0 +1,66 @@
+.auth-container {
+  min-height: 100vh;
+  background-color: #020617;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-box {
+  width: 420px;
+  background-color: #1e293b;
+  padding: 40px;
+  border-radius: 8px;
+  text-align: center;
+  color: white;
+}
+
+.auth-box h2 {
+  color: #d4af37;
+  margin-bottom: 20px;
+}
+
+.camera {
+  width: 100%;
+  border-radius: 6px;
+  margin-bottom: 15px;
+}
+
+.camera-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background-color: #334155;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+}
+
+.verify-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background-color: #d4af37;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.preview-img {
+  width: 120px;
+  margin-top: 15px;
+  border-radius: 6px;
+}
+
+.update-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background-color: #475569;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+}

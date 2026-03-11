@@ -1,0 +1,119 @@
+/* Navbar */
+.navbar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 40px;
+  background-color: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+.nav-logo {
+  font-size: 18px;
+  font-weight: bold;
+  color: #d4af37;
+}
+
+.nav-links a {
+  margin-left: 25px;
+  text-decoration: none;
+  color: #e2e8f0;
+  font-size: 15px;
+}
+
+.nav-links a:hover {
+  color: #d4af37;
+}
+
+/* Register Section */
+.register-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 20px;
+}
+
+.register-box {
+  background-color: #1e293b;
+  padding: 40px;
+  width: 400px;
+  border-radius: 6px;
+  color: white;
+}
+
+.register-box h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #d4af37;
+}
+
+/* Form */
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  margin-top: 15px;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+input {
+  padding: 10px;
+  border-radius: 4px;
+  background-color: #0f172a;
+  color: white;
+  border: 1px solid #334155;
+}
+
+input:focus {
+  outline: none;
+  border-color: #d4af37;
+}
+
+.camera-placeholder {
+  margin-top: 10px;
+  height: 120px;
+  background-color: #0f172a;
+  border: 1px dashed #d4af37;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.register-btn {
+  margin-top: 25px;
+  padding: 12px;
+  background-color: #d4af37;
+  color: black;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.register-btn:hover {
+  background-color: #bfa133;
+}
+.login-redirect {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.login-redirect a {
+  color: #d4af37;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.login-redirect a:hover {
+  text-decoration: underline;
+}
+

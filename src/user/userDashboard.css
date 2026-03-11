@@ -1,0 +1,26 @@
+.ud-container {
+  text-align: center;
+  margin-top: 60px;
+  font-family: Arial, sans-serif;
+}
+
+.ud-cards {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.ud-card {
+  width: 260px;
+  padding: 30px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.ud-card:hover {
+  background: #dbeafe;
+  transform: scale(1.05);
+}

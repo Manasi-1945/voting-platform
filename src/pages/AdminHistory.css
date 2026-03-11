@@ -1,0 +1,21 @@
+.history-container {
+  min-height: 100vh;
+  padding: 40px;
+  background-color: #020617;
+  color: #f8fafc;
+}
+
+.history-container h2 {
+  text-align: center;
+  color: #d4af37;
+  margin-bottom: 30px;
+}
+
+.history-card {
+  max-width: 600px;
+  margin: auto;
+  background-color: #1e293b;
+  padding: 25px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+}

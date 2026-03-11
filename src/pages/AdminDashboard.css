@@ -1,0 +1,60 @@
+/* ===== PAGE BACKGROUND ===== */
+.admin-dashboard {
+  min-height: 100vh;
+  padding: 40px;
+  background: linear-gradient(135deg, #020617, #0f172a);
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* ===== HEADING ===== */
+.admin-dashboard h1 {
+  color: #f8fafc;
+  font-size: 2.4rem;
+  margin-bottom: 6px;
+}
+
+.admin-dashboard p {
+  color: #cbd5e1;
+  font-size: 1rem;
+}
+
+/* ===== GRID ===== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 28px;
+  margin-top: 45px;
+}
+
+/* ===== CARD ===== */
+.dashboard-card {
+  background: #ffffff;          /* WHITE card */
+  color: #020617;               /* DARK text */
+  padding: 30px;
+  border-radius: 16px;
+  cursor: pointer;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+  transition: all 0.3s ease;
+}
+
+/* ===== CARD TITLE ===== */
+.dashboard-card h3 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #020617;
+}
+
+/* ===== CARD DESCRIPTION ===== */
+.dashboard-card p {
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+/* ===== HOVER EFFECT ===== */
+.dashboard-card:hover {
+  background: #e0e7ff;
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}

@@ -1,0 +1,92 @@
+.vote-container {
+
+  min-height: 100vh;
+  padding: 40px;
+  background-color: #020617;
+  text-align: center;
+  color: white;
+
+}
+
+.vote-container h2 {
+
+  color: #d4af37;
+  margin-bottom: 5px;
+
+}
+
+.candidate-grid {
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  margin-top: 40px;
+
+}
+
+.candidate-card {
+
+  background-color: #1e293b;
+  border-radius: 10px;
+  padding: 20px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: 0.3s;
+
+}
+
+.candidate-card:hover {
+
+  border-color: #d4af37;
+  transform: scale(1.03);
+
+}
+
+.candidate-card input {
+
+  margin-bottom: 10px;
+
+}
+
+.candidate-content {
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+}
+
+.candidate-photo {
+
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 10px;
+
+}
+
+.party-symbol {
+
+  width: 60px;
+  margin-top: 10px;
+
+}
+
+.vote-btn {
+
+  margin-top: 40px;
+  padding: 12px 35px;
+  background-color: #d4af37;
+  border: none;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+
+}
+
+.vote-btn:hover {
+
+  background-color: #bfa133;
+
+}
