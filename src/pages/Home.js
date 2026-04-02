@@ -25,7 +25,8 @@ function Home() {
           Conduct fair, transparent, and time-controlled elections 
           with complete privacy and security.
         </p>
-        <button className="primary-btn">Get Started</button>
+        <Link to="/login" className="primary-btn">Get Started</Link>
+        {/* <button className="primary-btn">Get Started</button> */}
       </section>
 
       {/* Features Section */}
