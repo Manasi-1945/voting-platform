@@ -11,26 +11,27 @@ function UserHome() {
 
   useEffect(() => {
 
-    const ballot = JSON.parse(localStorage.getItem("ballotConfig"));
+    fetch("http://127.0.0.1:8000/ballot/")
+      .then(res => res.json())
+      .then(ballot => {
 
-    if (!ballot) return;
+        if (!ballot || !ballot.electionStartTime) return;
 
-    const now = new Date();
-    const start = new Date(ballot.electionStartTime);
-    const end = new Date(ballot.electionEndTime);
+        const now = new Date();
+        const start = new Date(ballot.electionStartTime);
+        const end = new Date(ballot.electionEndTime);
 
-    if (now >= start && now <= end) {
+        if (now >= start && now <= end) {
+          setCurrentElection(ballot);
+        } else if (now < start) {
+          setUpcomingCount(1);
+        }
 
-      setCurrentElection(ballot);
-
-    } else if (now < start) {
-
-      setUpcomingCount(1);
-
-    }
+      });
 
   }, []);
 
+  // 🔥 OPEN CURRENT
   const openCurrentElection = () => {
 
     if (!currentElection) {
@@ -38,10 +39,10 @@ function UserHome() {
       return;
     }
 
-    navigate("/user-vote-auth");
-
+    navigate("/user-vote-auth"); // 🔐 secure flow
   };
 
+  // 🔥 OPEN UPCOMING
   const openUpcomingElection = () => {
 
     if (upcomingCount === 0) {
@@ -61,7 +62,6 @@ function UserHome() {
       <div className="election-section">
 
         {/* CURRENT ELECTION */}
-
         <div
           className="election-card"
           onClick={openCurrentElection}
@@ -70,24 +70,17 @@ function UserHome() {
           <h2>Current Election</h2>
 
           {currentElection ? (
-
             <div>
-
               <p>{currentElection.electionType}</p>
               <p>Ward: {currentElection.ward}</p>
-
             </div>
-
           ) : (
-
             <p>No election running</p>
-
           )}
 
         </div>
 
-        {/* UPCOMING ELECTION */}
-
+        {/* UPCOMING */}
         <div
           className="election-card"
           onClick={openUpcomingElection}

@@ -1,11 +1,11 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CreateProfile.css";
+import { profileAPI } from "../api";
 
 function CreateProfile() {
 
   const navigate = useNavigate();
-
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -23,8 +23,12 @@ function CreateProfile() {
     videoRef.current.srcObject = stream;
   };
 
-  const captureImage = () => {
+  const stopCamera = () => {
+    const stream = videoRef.current.srcObject;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+  };
 
+  const captureImage = () => {
     const canvas = canvasRef.current;
     const video = videoRef.current;
 
@@ -37,10 +41,9 @@ function CreateProfile() {
 
     const imageData = canvas.toDataURL("image/png");
 
-    setProfile({
-      ...profile,
-      image: imageData
-    });
+    setProfile({ ...profile, image: imageData });
+
+    stopCamera();
   };
 
   const handleChange = (e) => {
@@ -50,8 +53,7 @@ function CreateProfile() {
     });
   };
 
-  const handleSubmit = (e) => {
-
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (profile.age < 18) {
@@ -59,22 +61,27 @@ function CreateProfile() {
       return;
     }
 
-    if (!profile.image) {
-      alert("Please capture your image");
-      return;
-    }
-
     const email = localStorage.getItem("loggedUser");
 
-    let profiles = JSON.parse(localStorage.getItem("profiles")) || {};
+    try {
 
-    profiles[email] = profile;
+      await profileAPI({
+        user_id: email,
+        name: profile.name,
+        ward: profile.ward,
+        age: Number(profile.age),
+        gender: profile.gender,
+        address: profile.address
+      });
 
-    localStorage.setItem("profiles", JSON.stringify(profiles));
+      alert("✅ Profile saved successfully");
 
-    alert("Profile created successfully");
+      navigate("/user-home");
 
-    navigate("/user-home");
+    } catch (err) {
+      alert("❌ Failed to save profile");
+      console.error(err);
+    }
   };
 
   return (
@@ -86,86 +93,62 @@ function CreateProfile() {
 
         <form onSubmit={handleSubmit}>
 
-          <label>Name</label>
           <input
             name="name"
+            placeholder="Name"
             value={profile.name}
             onChange={handleChange}
             required
           />
 
-          <label>Ward</label>
-          <select
+          <input
             name="ward"
+            placeholder="Ward"
             value={profile.ward}
             onChange={handleChange}
-            required
-          >
-            <option value="">Select Ward</option>
-            <option value="A">Ward A</option>
-            <option value="B">Ward B</option>
-            <option value="C">Ward C</option>
-            <option value="D">Ward D</option>
-          </select>
+          />
 
-          <label>Age</label>
           <input
             type="number"
             name="age"
+            placeholder="Age"
             value={profile.age}
             onChange={handleChange}
             required
           />
 
-          <label>Gender</label>
-          <select
+          <input
             name="gender"
+            placeholder="Gender"
             value={profile.gender}
             onChange={handleChange}
-          >
-            <option value="">Select</option>
-            <option>Male</option>
-            <option>Female</option>
-          </select>
+          />
 
-          <label>Address</label>
           <input
             name="address"
+            placeholder="Address"
             value={profile.address}
             onChange={handleChange}
           />
 
-          <label>Capture Image</label>
-
+          {/* Camera */}
           <video ref={videoRef} autoPlay className="camera"></video>
 
-          <button
-            type="button"
-            className="camera-btn"
-            onClick={startCamera}
-          >
+          <button type="button" onClick={startCamera}>
             Start Camera
           </button>
 
-          <button
-            type="button"
-            className="camera-btn"
-            onClick={captureImage}
-          >
-            Capture Image
+          <button type="button" onClick={captureImage}>
+            Capture
           </button>
 
-          <canvas ref={canvasRef} style={{ display: "none" }}></canvas>
+          <canvas ref={canvasRef} style={{ display: "none" }} />
 
           {profile.image && (
-            <img
-              src={profile.image}
-              alt="preview"
-              className="preview-img"
-            />
+            <img src={profile.image} alt="preview" />
           )}
 
-          <button className="profile-btn" type="submit">
+          <button type="submit">
             Save Profile
           </button>
 

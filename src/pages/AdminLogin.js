@@ -1,44 +1,54 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./AdminAuth.css";
+import { adminLoginAPI } from "../api";
 
 function AdminLogin() {
+
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    const storedAdmin = JSON.parse(localStorage.getItem("adminAccount"));
-
-    if (!storedAdmin) {
-      alert("❌ No admin registered. Please register first.");
+    if (!email || !password) {
+      alert("❌ Please fill all fields");
       return;
     }
 
-    if (
-      email !== storedAdmin.email ||
-      password !== storedAdmin.password
-    ) {
-      alert("❌ Invalid email or password.");
-      return;
+    try {
+
+      const data = await adminLoginAPI({
+  email,
+  password
+});
+      if (!data.success) {
+        alert("❌ " + data.message);
+        return;
+      }
+
+      // ✅ store admin session
+      localStorage.setItem("adminLoggedIn", "true");
+
+      alert("✅ Login successful");
+      navigate("/admin-dashboard");
+
+    } catch (err) {
+      alert("Login failed");
+      console.error(err);
     }
-
-    // Set admin session
-    localStorage.setItem("adminLoggedIn", "true");
-
-    alert("✅ Login successful.");
-    navigate("/admin-dashboard");
   };
 
   return (
     <div className="auth-container">
       <div className="auth-box">
+
         <h2>Admin Login</h2>
 
         <form onSubmit={handleLogin}>
+
           <label>Email *</label>
           <input
             type="email"
@@ -56,11 +66,13 @@ function AdminLogin() {
           />
 
           <button className="auth-btn">Login</button>
+
         </form>
 
         <p className="redirect-text">
           Not registered? <Link to="/admin-register">Register here</Link>
         </p>
+
       </div>
     </div>
   );

@@ -1,7 +1,21 @@
 import "./Home.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Home() {
+
+  const navigate = useNavigate();
+
+  const handleStart = () => {
+
+    const user = localStorage.getItem("loggedUser");
+
+    if (user) {
+      navigate("/user-home");  // ✅ already logged in
+    } else {
+      navigate("/login");      // 🔐 go to login
+    }
+  };
+
   return (
     <div className="home-container">
 
@@ -14,7 +28,6 @@ function Home() {
         <div className="nav-links">
           <Link to="/login">Login</Link>
           <Link to="/admin-login">Admin</Link>
-
         </div>
       </nav>
 
@@ -25,12 +38,17 @@ function Home() {
           Conduct fair, transparent, and time-controlled elections 
           with complete privacy and security.
         </p>
-        <Link to="/login" className="primary-btn">Get Started</Link>
-        {/* <button className="primary-btn">Get Started</button> */}
+
+        {/* 🔥 UPDATED BUTTON */}
+        <button className="primary-btn" onClick={handleStart}>
+          Get Started
+        </button>
+
       </section>
 
-      {/* Features Section */}
+      {/* Features */}
       <section className="features">
+
         <div className="feature-card">
           <h3>Secure Authentication</h3>
           <p>Strong identity verification ensures authorized participation only.</p>
@@ -45,6 +63,7 @@ function Home() {
           <h3>Time-Controlled Election</h3>
           <p>Voting opens and closes strictly within the defined time window.</p>
         </div>
+
       </section>
 
       {/* Footer */}

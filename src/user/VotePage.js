@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { voteAPI } from "../api";
 import "./VotePage.css";
 
 function VotePage() {
@@ -8,131 +9,151 @@ function VotePage() {
 
   const [ballot, setBallot] = useState(null);
   const [selectedCandidate, setSelectedCandidate] = useState("");
+  const [status, setStatus] = useState("");
 
+  // 🕒 FORMAT TIME TO IST
+  const formatIST = (date) => {
+    return new Date(date).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+  };
+
+  // 🔥 FETCH BALLOT FROM BACKEND
   useEffect(() => {
 
-    const ballotData = JSON.parse(localStorage.getItem("ballotConfig"));
+    fetch("http://127.0.0.1:8000/ballot/")
+      .then(res => res.json())
+      .then(data => {
 
-    if (!ballotData) {
-      alert("No election available");
-      navigate("/user-home");
-      return;
-    }
+        if (!data || !data.electionStartTime) {
+          alert("No election available");
+          navigate("/user-home");
+          return;
+        }
 
-    setBallot(ballotData);
+        setBallot(data);
+
+        // 🕒 STATUS CHECK
+        const now = new Date();
+        const start = new Date(data.electionStartTime);
+        const end = new Date(data.electionEndTime);
+
+        if (now < start) {
+          setStatus("Voting has not started ⏳");
+        } else if (now > end) {
+          setStatus("Voting has ended ❌");
+        } else {
+          setStatus("Voting is LIVE ✅");
+        }
+
+      })
+      .catch(() => {
+        alert("Failed to load ballot");
+      });
 
   }, [navigate]);
 
+  // 🔥 HANDLE VOTE
+  const handleVote = async () => {
 
-
-  const handleVote = () => {
-
-    if (!selectedCandidate) {
+    if (selectedCandidate === "") {
       alert("Please select a candidate");
       return;
     }
 
     const email = localStorage.getItem("loggedUser");
 
-    let votes = JSON.parse(localStorage.getItem("votes")) || {};
+    try {
 
-    if (votes[email]) {
-      alert("You have already voted!");
-      navigate("/user-home");
-      return;
+      const data = await voteAPI({
+        user_id: email,
+        candidate: selectedCandidate
+      });
+
+      if (data.success) {
+        alert("✅ Vote submitted successfully!");
+        navigate("/vote-success");
+      } else {
+        alert("❌ " + (data.error || "Vote failed"));
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert("Vote failed");
     }
-
-    votes[email] = selectedCandidate;
-
-    localStorage.setItem("votes", JSON.stringify(votes));
-
-    alert("Vote submitted successfully!");
-
-    // remove verification flag
-    localStorage.removeItem("faceVerified");
-
-    navigate("/user-home");
-
   };
 
-
-
-  if (!ballot) {
-    return <h2 style={{textAlign:"center"}}>Loading ballot...</h2>;
-  }
-
   return (
-
     <div className="vote-container">
 
-      <h2>{ballot.electionType}</h2>
-      <p>Ward: {ballot.ward}</p>
+      {ballot && (
+        <>
+          <h2>{ballot.electionType}</h2>
+          <p>Ward: {ballot.ward}</p>
 
-      <div className="candidate-grid">
+          {/* ✅ SHOW CORRECT TIME */}
+          <p>Start: {formatIST(ballot.electionStartTime)}</p>
+          <p>End: {formatIST(ballot.electionEndTime)}</p>
 
-        {ballot.candidates.map((c, index) => (
+          {/* 🔥 STATUS */}
+          <h3>{status}</h3>
 
-          <label key={index} className="candidate-card">
+          {/* 🔥 SHOW ONLY WHEN LIVE */}
+          {status === "Voting is LIVE ✅" && (
 
-            <input
-              type="radio"
-              name="candidate"
-              value={c.name}
-              onChange={(e) => setSelectedCandidate(e.target.value)}
-            />
+            <>
+              <div className="candidate-grid">
 
-            <div className="candidate-content">
+                {ballot.candidates.map((c, index) => (
 
-              {c.candidateImage && (
-                <img
-                  src={c.candidateImage}
-                  alt="candidate"
-                  className="candidate-photo"
-                />
-              )}
+                  <label key={index} className="candidate-card">
 
-              <h3>{c.name}</h3>
+                    <input
+                      type="radio"
+                      name="candidate"
+                      value={index}
+                      onChange={(e) => setSelectedCandidate(Number(e.target.value))}
+                    />
 
-              <p>{c.party}</p>
+                    <div className="candidate-content">
+                      <h3>{c.name}</h3>
+                      <p>{c.party}</p>
+                    </div>
 
-              {c.partyImage && (
-                <img
-                  src={c.partyImage}
-                  alt="symbol"
-                  className="party-symbol"
-                />
-              )}
+                  </label>
 
-            </div>
+                ))}
 
-          </label>
+                {/* NOTA */}
+                <label className="candidate-card">
 
-        ))}
+                  <input
+                    type="radio"
+                    name="candidate"
+                    value={-1}
+                    onChange={(e) => setSelectedCandidate(Number(e.target.value))}
+                  />
 
-        <label className="candidate-card">
+                  <div className="candidate-content">
+                    <h3>NOTA</h3>
+                    <p>None of the Above</p>
+                  </div>
 
-          <input
-            type="radio"
-            name="candidate"
-            value="NOTA"
-            onChange={(e) => setSelectedCandidate(e.target.value)}
-          />
+                </label>
 
-          <div className="candidate-content">
-            <h3>NOTA</h3>
-            <p>None of the Above</p>
-          </div>
+              </div>
 
-        </label>
-
-      </div>
-
-      <button className="vote-btn" onClick={handleVote}>
-        Submit Vote
-      </button>
+              <button className="vote-btn" onClick={handleVote}>
+                Submit Vote
+              </button>
+            </>
+          )}
+        </>
+      )}
 
     </div>
-
   );
 }
 

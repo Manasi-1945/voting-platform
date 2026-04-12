@@ -4,6 +4,21 @@
   padding: 60px 30px;
 }
 
+.back-btn {
+  background-color: #d4af37;
+  color: #0f172a;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.back-btn:hover {
+  background-color: #b8952a;
+}
+
 .ballot-container h2 {
   text-align: center;
   color: #d4af37;

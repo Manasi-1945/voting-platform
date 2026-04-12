@@ -1,15 +1,38 @@
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
+
   const navigate = useNavigate();
+
+  // 🔐 PROTECT ROUTE
+  useEffect(() => {
+
+    const isAdmin = localStorage.getItem("adminLoggedIn");
+
+    if (!isAdmin) {
+      alert("❌ Please login as admin");
+      navigate("/admin-login");
+    }
+
+  }, [navigate]);
+
+  // 🚪 LOGOUT
+  const handleLogout = () => {
+    localStorage.removeItem("adminLoggedIn");
+    navigate("/admin-login");
+  };
 
   return (
     <div className="admin-dashboard">
+
       <h1>Admin Dashboard</h1>
       <p>Manage elections from here</p>
 
+      {/* 🔥 DASHBOARD CARDS */}
       <div className="dashboard-grid">
+
         <div
           className="dashboard-card"
           onClick={() => navigate("/admin-ballot")}
@@ -33,7 +56,14 @@ function AdminDashboard() {
           <h3>Election Results</h3>
           <p>View election results</p>
         </div>
+
       </div>
+
+      {/* 🔥 LOGOUT BUTTON */}
+      <button className="logout-btn" onClick={handleLogout}>
+        Logout
+      </button>
+
     </div>
   );
 }

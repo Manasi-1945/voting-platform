@@ -1,39 +1,46 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./AdminAuth.css";
+import { adminRegisterAPI } from "../api";
 
 function AdminRegister() {
+
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-
-    // Check if admin already exists
-    const existingAdmin = localStorage.getItem("adminAccount");
-    if (existingAdmin) {
-      alert("❌ Admin already registered. Only one admin is allowed.");
-      return;
-    }
 
     if (!name || !email || !password) {
       alert("❌ All fields are required.");
       return;
     }
 
-    const adminData = {
-      name,
-      email,
-      password
-    };
+    try {
 
-    localStorage.setItem("adminAccount", JSON.stringify(adminData));
+      const res = await adminRegisterAPI({
+        name,
+        email,
+        password
+      });
 
-    alert("✅ Admin registered successfully.");
-    navigate("/admin-login");
+      const data = await res.json();
+
+      if (!data.success) {
+        alert("❌ Admin already registered");
+        return;
+      }
+
+      alert("✅ Admin registered successfully");
+      navigate("/admin-login");
+
+    } catch (err) {
+      alert("Registration failed");
+      console.error(err);
+    }
   };
 
   return (
@@ -42,6 +49,7 @@ function AdminRegister() {
         <h2>Admin Registration</h2>
 
         <form onSubmit={handleRegister}>
+
           <label>Full Name *</label>
           <input
             type="text"
@@ -67,11 +75,13 @@ function AdminRegister() {
           />
 
           <button className="auth-btn">Register</button>
+
         </form>
 
         <p className="redirect-text">
           Already registered? <Link to="/admin-login">Login here</Link>
         </p>
+
       </div>
     </div>
   );

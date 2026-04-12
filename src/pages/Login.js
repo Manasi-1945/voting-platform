@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
+import { loginAPI } from "../api";
 
 function Login() {
 
@@ -9,30 +10,39 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  const handleLogin = async (e) => {
+  e.preventDefault();
 
-    if (!email || !password) {
-      alert("Please enter email and password");
+  if (!email || !password) {
+    alert("Please enter email and password");
+    return;
+  }
+
+  try {
+
+    const data = await loginAPI({   // ✅ DEFINE data HERE
+      user_id: email,
+      password: password
+    });
+
+    if (!data.success) {
+      alert("❌ " + data.message);
       return;
     }
 
-    // store login status
+    localStorage.setItem("loggedUser", email);
     localStorage.setItem("userLoggedIn", "true");
 
-    // check if user profile exists
-    const profile = localStorage.getItem("userProfile");
+    navigate("/user-vote-auth");
 
-    if (!profile) {
-      navigate("/create-profile");
-    } else {
-      navigate("/user-home");
-    }
-  };
+  } catch (err) {
+    alert("Login failed");
+    console.error(err);
+  }
+};
 
   return (
     <>
-      {/* Navbar */}
       <div className="navbar">
         <div className="nav-logo">Voting System</div>
 
@@ -42,9 +52,7 @@ function Login() {
         </div>
       </div>
 
-      {/* Login Section */}
       <div className="login-container">
-
         <div className="login-box">
 
           <h2>User Login</h2>
@@ -57,6 +65,7 @@ function Login() {
               placeholder="Enter email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              required
             />
 
             <label>Password</label>
@@ -65,6 +74,7 @@ function Login() {
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
             />
 
             <button className="login-btn" type="submit">
@@ -78,7 +88,6 @@ function Login() {
           </div>
 
         </div>
-
       </div>
     </>
   );
