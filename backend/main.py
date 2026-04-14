@@ -1,4 +1,6 @@
 from importlib.resources import path
+import json
+from web3 import Web3
 
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,10 +12,40 @@ from pymongo import MongoClient
 import random
 from datetime import datetime
 import os
-from blockchain.connect import contract, w3
-
 
 app = FastAPI()
+DEFAULT_PROVIDER_URI = "http://127.0.0.1:7545"
+provider_uri = os.getenv("WEB3_PROVIDER_URI", DEFAULT_PROVIDER_URI)
+w3 = Web3(Web3.HTTPProvider(provider_uri))
+
+# Try to connect to blockchain, but don't fail if it's not available
+try:
+    if w3.is_connected():
+        print(f"✅ Connected to blockchain at {provider_uri}")
+        w3.eth.default_account = w3.eth.accounts[0]
+    else:
+        print(f"⚠️  Blockchain not connected at {provider_uri}. Some features may not work.")
+        w3 = None
+except Exception as e:
+    print(f"⚠️  Failed to connect to blockchain: {e}. Some features may not work.")
+    w3 = None
+
+# Load contract if blockchain is available
+contract = None
+if w3:
+    try:
+        with open("artifacts/contracts/Voting.sol/Voting.json") as f:
+            contract_json = json.load(f)
+        abi = contract_json["abi"]
+        contract_address = "0x590C39462EA39A2cfB8a7273F0721284C5bf9755"
+        contract = w3.eth.contract(address=contract_address, abi=abi)
+        print("✅ Contract loaded successfully")
+    except Exception as e:
+        print(f"⚠️  Failed to load contract: {e}")
+else:
+    print("⚠️  Skipping contract loading due to no blockchain connection")
+
+
 
 # ---- CORS ----
 app.add_middleware(
@@ -120,13 +152,14 @@ async def verify_face(user_id: str = Form(...), file: UploadFile = File(...)):
         if result["verified"]:
             otp = str(random.randint(100000, 999999))
             otp_store[user_id] = otp
-            print("OTP:", otp)
+            print("OTP:", otp)  # For development/debugging
 
             os.remove(path)
 
             return {
                 "otp_required": True,
-                "message": "Face matched"
+                "otp": otp,  # ✅ Return OTP for development
+                "message": "Face matched - Check the OTP displayed below"
             }
 
         else:
@@ -162,14 +195,22 @@ class VoteModel(BaseModel):
 @app.post("/vote/")
 def vote(data: VoteModel):
     try:
+        if not w3 or not contract:
+            return {"success": False, "message": "Blockchain not available"}
+
         w3.eth.default_account = w3.eth.accounts[0]   # 🔥 IMPORTANT
 
-        tx = contract.functions.vote(data.candidate).transact()
-        receipt = w3.eth.wait_for_transaction_receipt(tx)
+        tx_hash = contract.functions.vote(data.candidate).transact()
+        receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
 
         print("TX:", receipt.transactionHash.hex())
 
+        # Get current ballot ID
+        ballot = ballot_db.find_one({}, {"_id": 1})
+        ballot_id = str(ballot["_id"]) if ballot else "unknown"
+
         votes.insert_one({
+            "ballot_id": ballot_id,  # 🔥 Store ballot reference
             "user_id": data.user_id,
             "candidate": data.candidate
         })
@@ -278,3 +319,38 @@ def save_profile(data: ProfileModel):
 def update_profile(data: ProfileModel):
     users.update_one({"user_id": data.user_id}, {"$set": data.dict()})
     return {"success": True}
+
+# ---------------- Vote ----------------
+@app.get("/results/")
+def get_results():
+    """Get voting results for CURRENT ballot only"""
+    try:
+        ballot = ballot_db.find_one({}, {"_id": 1})
+        if not ballot:
+            return {}
+        
+        ballot_id = str(ballot["_id"])
+        
+        ballot = ballot_db.find_one({}, {"_id": 0})
+        if not ballot or not ballot.get("candidates"):
+            return {}
+        
+        candidates = ballot["candidates"]
+        result = {}
+        
+        # Count votes by candidate INDEX for THIS BALLOT ONLY
+        for i, candidate_obj in enumerate(candidates):
+            # Get candidate name from the ballot
+            candidate_name = candidate_obj.get("name", f"Candidate {i}")
+            
+            # Count votes for THIS ballot and this candidate
+            count = votes.count_documents({"ballot_id": ballot_id, "candidate": i})
+            result[candidate_name] = count
+            
+            print(f"Ballot {ballot_id} - Candidate '{candidate_name}' (index {i}): {count} votes")
+        
+        print(f"Final results for ballot {ballot_id}:", result)
+        return result
+    except Exception as e:
+        print(f"Error getting results: {e}")
+        return {}

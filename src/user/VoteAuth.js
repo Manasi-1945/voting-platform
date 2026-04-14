@@ -90,23 +90,46 @@ function VoteAuth() {
     // ✅ CORRECT CHECK
     if (data.otp_required === true) {
 
-      const otp = prompt("Enter OTP:");
+      // ✅ Show OTP on screen if provided
+      if (data.otp) {
+        const userOtp = prompt(`✅ Face matched!\n\n🔐 Your OTP is: ${data.otp}\n\nEnter it below to continue voting:`);
 
-      if (!otp) {
-        setLoading(false);
-        return;
-      }
+        if (!userOtp) {
+          setLoading(false);
+          return;
+        }
 
-      const otpData = await verifyOTPAPI({
-        user_id: email,
-        otp
-      });
+        const otpData = await verifyOTPAPI({
+          user_id: email,
+          otp: userOtp
+        });
 
-      if (otpData.allow_vote) {
-        alert("✅ Verification successful");
-        navigate("/user-vote");
+        if (otpData.allow_vote) {
+          alert("✅ Verification successful");
+          navigate("/user-vote");
+        } else {
+          alert("❌ Invalid OTP");
+        }
       } else {
-        alert("❌ Invalid OTP");
+        // Fallback for production (OTP sent via email/SMS)
+        const userOtp = prompt("✅ Face matched!\n\nEnter the OTP sent to your registered email:");
+
+        if (!userOtp) {
+          setLoading(false);
+          return;
+        }
+
+        const otpData = await verifyOTPAPI({
+          user_id: email,
+          otp: userOtp
+        });
+
+        if (otpData.allow_vote) {
+          alert("✅ Verification successful");
+          navigate("/user-vote");
+        } else {
+          alert("❌ Invalid OTP");
+        }
       }
 
     } else {
@@ -124,6 +147,10 @@ function VoteAuth() {
   return (
     <div className="auth-container">
       <div className="auth-box">
+
+        <button className="back-btn" onClick={() => navigate(-1)}>
+          ← Back
+        </button>
 
         <h2>Face Verification</h2>
 

@@ -9,24 +9,33 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
   e.preventDefault();
+  setError("");
+  setLoading(true);
 
   if (!email || !password) {
-    alert("Please enter email and password");
+    setError("Please enter email and password");
+    setLoading(false);
     return;
   }
 
   try {
+    console.log("Attempting login for:", email);
 
     const data = await loginAPI({   // ✅ DEFINE data HERE
       user_id: email,
       password: password
     });
 
+    console.log("Login response:", data);
+
     if (!data.success) {
-      alert("❌ " + data.message);
+      setError("❌ " + data.message);
+      setLoading(false);
       return;
     }
 
@@ -36,8 +45,9 @@ function Login() {
     navigate("/user-vote-auth");
 
   } catch (err) {
-    alert("Login failed");
-    console.error(err);
+    console.error("Login error:", err);
+    setError("Login failed - check console for details");
+    setLoading(false);
   }
 };
 
@@ -56,6 +66,8 @@ function Login() {
         <div className="login-box">
 
           <h2>User Login</h2>
+
+          {error && <div className="error-message">{error}</div>}
 
           <form onSubmit={handleLogin}>
 
@@ -77,8 +89,8 @@ function Login() {
               required
             />
 
-            <button className="login-btn" type="submit">
-              Login
+            <button className="login-btn" type="submit" disabled={loading}>
+              {loading ? "Logging in..." : "Login"}
             </button>
 
           </form>

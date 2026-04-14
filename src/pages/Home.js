@@ -1,9 +1,15 @@
 import "./Home.css";
 import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 function Home() {
 
   const navigate = useNavigate();
+  const [loggedUser, setLoggedUser] = useState(null);
+
+  useEffect(() => {
+    setLoggedUser(localStorage.getItem("loggedUser"));
+  }, []);
 
   const handleStart = () => {
 
@@ -14,6 +20,13 @@ function Home() {
     } else {
       navigate("/login");      // 🔐 go to login
     }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("loggedUser");
+    localStorage.removeItem("userLoggedIn");
+    setLoggedUser(null);
+    navigate("/");
   };
 
   return (
@@ -39,10 +52,21 @@ function Home() {
           with complete privacy and security.
         </p>
 
-        {/* 🔥 UPDATED BUTTON */}
-        <button className="primary-btn" onClick={handleStart}>
-          Get Started
-        </button>
+        {loggedUser ? (
+          <>
+            
+            <div className="button-group">
+              <button className="primary-btn" onClick={handleStart}>
+                Go to Dashboard
+              </button>
+              
+            </div>
+          </>
+        ) : (
+          <button className="primary-btn" onClick={handleStart}>
+            Get Started
+          </button>
+        )}
 
       </section>
 

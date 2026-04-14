@@ -8,7 +8,7 @@ w3 = Web3(Web3.HTTPProvider("http://127.0.0.1:8545"))
 print("Connected:", w3.is_connected())
 
 # Contract address
-contract_address = "0x0DeA6BAdE1598015B0091BcCbbb4C385D585FcBD"
+contract_address = "0x01CE13b5A5e9308F636c99277438FB58E20E9359"
 
 # Correct path for ABI
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

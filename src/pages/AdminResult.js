@@ -14,15 +14,17 @@ function AdminResult() {
     fetch("http://127.0.0.1:8000/results/")
       .then(res => res.json())
       .then(data => {
-  const formatted = Object.entries(data).map(([key, value]) => ({
-    name: `Candidate ${key}`,
-    votes: value
-  }));
+        // data should be like: {"A": 5, "B": 3, "C": 2}
+        const formatted = Object.entries(data).map(([candidate, voteCount]) => ({
+          name: candidate,  // Use actual candidate name instead of "Candidate {key}"
+          votes: voteCount
+        }));
 
-  setVotes(formatted);
-  setLoading(false);
-})
-      .catch(() => {
+        setVotes(formatted);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error fetching results:", err);
         setError("Failed to load results");
         setLoading(false);
       });

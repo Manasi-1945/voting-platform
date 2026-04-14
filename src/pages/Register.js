@@ -15,6 +15,9 @@ function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");   // ✅ added
   const [name, setName] = useState("");           // ✅ added
+  const [confirmPassword, setConfirmPassword] = useState(""); // ✅ added
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // 🎥 Start Camera
   const startCamera = async () => {
@@ -53,18 +56,31 @@ function Register() {
   // ✅ HANDLE SUBMIT
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
 
     if (!image) {
-      alert("Please capture your face");
+      setError("Please capture your face");
+      setLoading(false);
       return;
     }
 
-    if (!email || !password || !name) {
-      alert("All fields required");
+    if (!email || !password || !name || !confirmPassword) {
+      setError("All fields required");
+      setLoading(false);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      setLoading(false);
       return;
     }
 
     try {
+      console.log("Attempting registration for:", email);
+
       const blob = await fetch(image).then(res => res.blob());
 
       const formData = new FormData();
@@ -76,14 +92,16 @@ function Register() {
       await signupAPI(formData);
 
       setMessage("✅ Registration Successful!");
+      console.log("Registration successful");
 
       setTimeout(() => {
         navigate("/login");
       }, 2000);
 
     } catch (err) {
-      alert("Registration failed");
-      console.error(err);
+      console.error("Registration error:", err);
+      setError("Registration failed - check console for details");
+      setLoading(false);
     }
   };
 
@@ -105,7 +123,8 @@ function Register() {
         <div className="register-box">
           <h2>Voter Registration</h2>
 
-          {message && <p className="success-msg">{message}</p>}
+          {message && <div className="success-message">{message}</div>}
+          {error && <div className="error-message">{error}</div>}
 
           <form onSubmit={handleSubmit}>
 
@@ -134,7 +153,13 @@ function Register() {
             />
 
             <label>Confirm Password</label>
-            <input type="password" placeholder="Confirm password" required />
+            <input 
+              type="password" 
+              placeholder="Confirm password" 
+              required 
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
 
             <label>Face Verification</label>
 
@@ -154,8 +179,8 @@ function Register() {
               <img src={image} alt="preview" className="preview-img"/>
             )}
 
-            <button type="submit" className="register-btn">
-              Register
+            <button type="submit" className="register-btn" disabled={loading}>
+              {loading ? "Registering..." : "Register"}
             </button>
 
             <p className="login-redirect">

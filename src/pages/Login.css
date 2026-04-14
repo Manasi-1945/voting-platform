@@ -49,6 +49,15 @@
   color: #d4af37;
 }
 
+.error-message {
+  background-color: #dc3545;
+  color: white;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
 /* Form */
 form {
   display: flex;
