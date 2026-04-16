@@ -10,7 +10,7 @@ import numpy as np
 from deepface import DeepFace
 from pymongo import MongoClient
 import random
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 
 app = FastAPI()
@@ -37,7 +37,7 @@ if w3:
         with open("artifacts/contracts/Voting.sol/Voting.json") as f:
             contract_json = json.load(f)
         abi = contract_json["abi"]
-        contract_address = "0x590C39462EA39A2cfB8a7273F0721284C5bf9755"
+        contract_address = "0xa0f2619d740EF296FA93fb31382a7AfAebbB241b"
         contract = w3.eth.contract(address=contract_address, abi=abi)
         print("✅ Contract loaded successfully")
     except Exception as e:
@@ -325,13 +325,21 @@ def update_profile(data: ProfileModel):
 def get_results():
     """Get voting results for CURRENT ballot only"""
     try:
-        ballot = ballot_db.find_one({}, {"_id": 1})
+        ballot = ballot_db.find_one({}, {"_id": 1, "electionStartTime": 1, "electionEndTime": 1, "candidates": 1})
         if not ballot:
             return {}
-        
+
+        election_start = ballot.get("electionStartTime")
+        election_end = ballot.get("electionEndTime")
+        now = datetime.now(timezone.utc) if (election_end and election_end.tzinfo) else datetime.now()
+
+        if election_start and now < election_start:
+            return {"message": "Voting has not started yet"}
+        if election_end and now < election_end:
+            return {"message": "Voting is still in progress"}
+
         ballot_id = str(ballot["_id"])
         
-        ballot = ballot_db.find_one({}, {"_id": 0})
         if not ballot or not ballot.get("candidates"):
             return {}
         
