@@ -23,7 +23,15 @@ function VotePage() {
   // 🔥 FETCH BALLOT FROM BACKEND
   useEffect(() => {
 
-    fetch("http://127.0.0.1:8000/ballot/")
+    const voterId = localStorage.getItem("loggedUser") ? JSON.parse(localStorage.getItem("loggedUser")).voter_id : null;
+
+    if (!voterId) {
+      alert("Voter ID not found");
+      navigate("/login");
+      return;
+    }
+
+    fetch(`http://127.0.0.1:8000/ballot/${voterId}`)
       .then(res => res.json())
       .then(data => {
 
@@ -63,12 +71,12 @@ function VotePage() {
       return;
     }
 
-    const email = localStorage.getItem("loggedUser");
+    const voterId = localStorage.getItem("loggedUser") ? JSON.parse(localStorage.getItem("loggedUser")).voter_id : null;
 
     try {
 
       const data = await voteAPI({
-        user_id: email,
+        user_id: voterId,
         candidate: selectedCandidate
       });
 

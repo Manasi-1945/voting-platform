@@ -56,14 +56,21 @@ const VotePage = () => {
 
     if (data.success) {
       alert("✅ Vote submitted successfully!");
-      navigate("/vote-success");
+      navigate("/admin-dashboard");
     } else {
       alert(data.message);
     }
   };
 
   return (
+
+    
     <div style={{ padding: "30px" }}>
+      <button onClick={() => navigate("/admin-dashboard")}>
+      ← Back to Dashboard
+    </button>
+
+    
       <h2>User Voting Page</h2>
 
       {ballot ? (

@@ -7,16 +7,44 @@ function AdminHistory() {
   const navigate = useNavigate();
 
   const [ballot, setBallot] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
 
     fetch("http://127.0.0.1:8000/ballot/")
-      .then(res => res.json())
-      .then(data => setBallot(data));
+      .then(res => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch ballot");
+        }
+        return res.json();
+      })
+      .then(data => {
+        console.log("BALLOT:", data);
+
+        if (!data || !data.electionStartTime) {
+          setBallot(null);
+        } else {
+          setBallot(data);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        setError("No election history found");
+      });
 
   }, []);
 
-  if (!ballot || !ballot.electionStartTime) {
+  // ❌ ERROR STATE
+  if (error) {
+    return (
+      <div className="history-container">
+        <h2>{error}</h2>
+      </div>
+    );
+  }
+
+  // ❌ NO DATA
+  if (!ballot) {
     return (
       <div className="history-container">
         <h2>No election history found</h2>
@@ -24,43 +52,46 @@ function AdminHistory() {
     );
   }
 
+  // ✅ STATUS CALCULATION
   const now = new Date();
   const start = new Date(ballot.electionStartTime);
   const end = new Date(ballot.electionEndTime);
 
-let status = "Ongoing";
+  let status = "Ongoing";
 
-if (now < start) status = "Upcoming";
-if (now > end) status = "Completed";
+  if (now < start) status = "Upcoming";
+  else if (now > end) status = "Completed";
 
-const formatIST = (date) => {
-  return new Date(date).toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
-};
+  // ✅ IST FORMAT
+  const formatIST = (date) => {
+    return new Date(date).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+  };
 
-return (
-  <div className="history-container">
+  return (
+    <div className="history-container">
 
-    <button className="back-btn" onClick={() => navigate('/admin-dashboard')}>
-      ← Back to Dashboard
-    </button>
+      <button className="back-btn" onClick={() => navigate('/admin-dashboard')}>
+        ← Back to Dashboard
+      </button>
 
-    <h2>Election History</h2>
+      <h2>Election History</h2>
 
-    <div className="history-card">
+      <div className="history-card">
 
-      <p><b>Election:</b> {ballot.electionType}</p>
-      <p><b>Ward:</b> {ballot.ward}</p>
-      <p><b>Status:</b> {status}</p>
-<p><b>Start:</b> {formatIST(ballot.electionStartTime)}</p>
-<p><b>End:</b> {formatIST(ballot.electionEndTime)}</p>
+        <p><b>Election:</b> {ballot.electionType}</p>
+        <p><b>Ward:</b> {ballot.ward}</p>
+        <p><b>Status:</b> {status}</p>
+        <p><b>Start:</b> {formatIST(ballot.electionStartTime)}</p>
+        <p><b>End:</b> {formatIST(ballot.electionEndTime)}</p>
+
+      </div>
+
     </div>
-
-  </div>
-);
+  );
 }
 
 export default AdminHistory;

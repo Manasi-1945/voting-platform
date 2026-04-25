@@ -8,23 +8,26 @@ function Home() {
   const [loggedUser, setLoggedUser] = useState(null);
 
   useEffect(() => {
-    setLoggedUser(localStorage.getItem("loggedUser"));
-  }, []);
+  const user = localStorage.getItem("loggedUser");
 
-  const handleStart = () => {
-
-    const user = localStorage.getItem("loggedUser");
-
-    if (user) {
-      navigate("/user-home");  // ✅ already logged in
-    } else {
-      navigate("/login");      // 🔐 go to login
+  if (user) {
+    try {
+      const parsed = JSON.parse(user);
+      setLoggedUser(parsed);
+    } catch (err) {
+      console.log("Invalid localStorage data, clearing...");
+      localStorage.removeItem("loggedUser");
     }
+  }
+}, []);
+
+  // 🔥 SINGLE ENTRY POINT
+  const handleStart = () => {
+    navigate("/admin-dashboard");
   };
 
   const handleLogout = () => {
     localStorage.removeItem("loggedUser");
-    localStorage.removeItem("userLoggedIn");
     setLoggedUser(null);
     navigate("/");
   };
@@ -39,8 +42,15 @@ function Home() {
         </div>
 
         <div className="nav-links">
-          <Link to="/login">Login</Link>
-          <Link to="/admin-login">Admin</Link>
+          {!loggedUser ? (
+            <>
+              <Link to="/admin-login">Admin Login</Link>
+            </>
+          ) : (
+            <>
+              <button onClick={handleLogout}>Logout</button>
+            </>
+          )}
         </div>
       </nav>
 
@@ -52,21 +62,9 @@ function Home() {
           with complete privacy and security.
         </p>
 
-        {loggedUser ? (
-          <>
-            
-            <div className="button-group">
-              <button className="primary-btn" onClick={handleStart}>
-                Go to Dashboard
-              </button>
-              
-            </div>
-          </>
-        ) : (
-          <button className="primary-btn" onClick={handleStart}>
-            Get Started
-          </button>
-        )}
+        <button className="primary-btn" onClick={handleStart}>
+          {loggedUser ? "Go to Dashboard" : "Get Started"}
+        </button>
 
       </section>
 

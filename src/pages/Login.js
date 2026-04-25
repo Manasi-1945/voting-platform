@@ -7,101 +7,73 @@ function Login() {
 
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
+  const [voterId, setVoterId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
-  e.preventDefault();
-  setError("");
-  setLoading(true);
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-  if (!email || !password) {
-    setError("Please enter email and password");
-    setLoading(false);
-    return;
-  }
-
-  try {
-    console.log("Attempting login for:", email);
-
-    const data = await loginAPI({   // ✅ DEFINE data HERE
-      user_id: email,
-      password: password
-    });
-
-    console.log("Login response:", data);
-
-    if (!data.success) {
-      setError("❌ " + data.message);
+    if (!voterId || !password) {
+      setError("Enter Voter ID and password");
       setLoading(false);
       return;
     }
 
-    localStorage.setItem("loggedUser", email);
-    localStorage.setItem("userLoggedIn", "true");
+    try {
+      const data = await loginAPI({
+        voter_id: voterId,
+        password: password
+      });
 
-    navigate("/user-vote-auth");
+      if (!data.success) {
+        setError(data.message);
+        setLoading(false);
+        return;
+      }
 
-  } catch (err) {
-    console.error("Login error:", err);
-    setError("Login failed - check console for details");
-    setLoading(false);
-  }
-};
+      localStorage.setItem("loggedUser", JSON.stringify({
+        voter_id: voterId,
+        ward: data.ward
+      }));
+
+      navigate("/user-vote-auth");
+
+    } catch (err) {
+      setError("Login failed");
+      setLoading(false);
+    }
+  };
 
   return (
-    <>
-      <div className="navbar">
-        <div className="nav-logo">Voting System</div>
+    <div className="login-container">
+      <h2>User Login</h2>
 
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/register">Register</Link>
-        </div>
-      </div>
+      {error && <p>{error}</p>}
 
-      <div className="login-container">
-        <div className="login-box">
+      <form onSubmit={handleLogin}>
+        <input
+          placeholder="Voter ID"
+          value={voterId}
+          onChange={(e) => setVoterId(e.target.value)}
+        />
 
-          <h2>User Login</h2>
+        <input
+          type="password"
+          placeholder="Password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-          {error && <div className="error-message">{error}</div>}
+        <button type="submit">
+          {loading ? "Loading..." : "Login"}
+        </button>
+      </form>
 
-          <form onSubmit={handleLogin}>
-
-            <label>Email</label>
-            <input
-              type="email"
-              placeholder="Enter email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-
-            <label>Password</label>
-            <input
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-
-            <button className="login-btn" type="submit" disabled={loading}>
-              {loading ? "Logging in..." : "Login"}
-            </button>
-
-          </form>
-
-          <div className="register-redirect">
-            Don't have an account? <Link to="/register">Register</Link>
-          </div>
-
-        </div>
-      </div>
-    </>
+      <Link to="/register">Register</Link>
+    </div>
   );
 }
 

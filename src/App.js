@@ -4,7 +4,11 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import UserHome from "./pages/UserHome";
+
+/* USER */
+import VoteAuth from "./user/VoteAuth";
+import VotePage from "./user/VotePage";
+import VoteSuccess from "./user/VoteSuccess";
 
 /* ADMIN */
 import AdminLogin from "./pages/AdminLogin";
@@ -14,17 +18,9 @@ import AdminBallot from "./pages/AdminBallot";
 import AdminHistory from "./pages/AdminHistory";
 import AdminResult from "./pages/AdminResult";
 
-/* USER */
-import CreateProfile from "./user/CreateProfile";
-import UserDashboard from "./user/UserDashboard";
-import VoteAuth from "./user/VoteAuth";
-import VotePage from "./user/VotePage";
-import VoteSuccess from "./user/VoteSuccess";
 function App() {
-
   return (
     <Router>
-
       <Routes>
 
         {/* PUBLIC */}
@@ -33,16 +29,11 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         {/* USER FLOW */}
-        <Route path="/create-profile" element={<CreateProfile />} />
-        <Route path="/user-home" element={<UserHome />} />
-
-        <Route path="/user-dashboard" element={<UserDashboard />} />
         <Route path="/user-vote-auth" element={<VoteAuth />} />
         <Route path="/user-vote" element={<VotePage />} />
         <Route path="/user-vote-success" element={<VoteSuccess />} />
-        
-      
-                {/* ADMIN */}
+
+        {/* ADMIN */}
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/admin-register" element={<AdminRegister />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
@@ -54,7 +45,6 @@ function App() {
         <Route path="*" element={<Navigate to="/" />} />
 
       </Routes>
-
     </Router>
   );
 }

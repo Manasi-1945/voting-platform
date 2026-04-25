@@ -19,18 +19,21 @@ function AdminLogin() {
     }
 
     try {
-
       const data = await adminLoginAPI({
-  email,
-  password
-});
+        email,
+        password
+      });
+
       if (!data.success) {
         alert("❌ " + data.message);
         return;
       }
 
-      // ✅ store admin session
-      localStorage.setItem("adminLoggedIn", "true");
+      // ✅ STORE CORRECTLY (IMPORTANT)
+      localStorage.setItem("loggedUser", JSON.stringify({
+        user_id: email,
+        role: "admin"
+      }));
 
       alert("✅ Login successful");
       navigate("/admin-dashboard");

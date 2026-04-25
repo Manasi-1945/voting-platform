@@ -14,40 +14,32 @@ function VoteAuth() {
 
   // 🔐 PROTECT ROUTE
   useEffect(() => {
-    const user = localStorage.getItem("loggedUser");
-    if (!user) {
-      alert("❌ Please login first");
+    const stored = localStorage.getItem("loggedUser");
+    if (!stored) {
       navigate("/login");
     }
   }, [navigate]);
 
   // 🎥 Start Camera
   const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      videoRef.current.srcObject = stream;
-    } catch (err) {
-      alert("Camera permission denied");
-    }
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    videoRef.current.srcObject = stream;
   };
 
-  // 🛑 Stop Camera
   const stopCamera = () => {
     const stream = videoRef.current.srcObject;
     if (stream) stream.getTracks().forEach(track => track.stop());
   };
 
-  // 📸 Capture Image
+  // 📸 Capture
   const captureImage = () => {
-
     const video = videoRef.current;
     const canvas = canvasRef.current;
-
-    const ctx = canvas.getContext("2d");
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
 
+    const ctx = canvas.getContext("2d");
     ctx.drawImage(video, 0, 0);
 
     const img = canvas.toDataURL("image/png");
@@ -56,80 +48,49 @@ function VoteAuth() {
     stopCamera();
   };
 
-  // 🔥 VERIFY FACE + OTP
-  const verifyFace = async () => {
+  // 🔥 VERIFY
+  
+
+       const verifyFace = async () => {
 
   if (!image) {
     alert("Capture image first");
     return;
   }
 
-  setLoading(true);
-
   try {
-
-    const email = localStorage.getItem("loggedUser");
+    const stored = JSON.parse(localStorage.getItem("loggedUser"));
+    const voterId = stored.voter_id;   // ✅ FIX
 
     const blob = await fetch(image).then(res => res.blob());
 
     const formData = new FormData();
-    formData.append("user_id", email);
+    formData.append("voter_id", voterId);   // ✅ FIX
     formData.append("file", blob);
 
     const data = await verifyFaceAPI(formData);
 
-    console.log("FACE RESPONSE:", data);   // 🔥 DEBUG
+    console.log("FACE RESPONSE:", data);
 
-    // ❗ HANDLE ERROR FIRST
-    if (data.error) {
-      alert("❌ " + data.error);
-      setLoading(false);
+    if (!data.success) {
+      alert("❌ " + (data.message || data.error));
       return;
     }
 
-    // ✅ CORRECT CHECK
-    if (data.otp_required === true) {
+    if (data.otp_required) {
 
-      // ✅ Show OTP on screen if provided
-      if (data.otp) {
-        const userOtp = prompt(`✅ Face matched!\n\n🔐 Your OTP is: ${data.otp}\n\nEnter it below to continue voting:`);
+      const userOtp = prompt(`OTP: ${data.otp}`);
 
-        if (!userOtp) {
-          setLoading(false);
-          return;
-        }
+      const otpData = await verifyOTPAPI({
+        voter_id: voterId,   // ✅ FIX
+        otp: userOtp
+      });
 
-        const otpData = await verifyOTPAPI({
-          user_id: email,
-          otp: userOtp
-        });
-
-        if (otpData.allow_vote) {
-          alert("✅ Verification successful");
-          navigate("/user-vote");
-        } else {
-          alert("❌ Invalid OTP");
-        }
+      if (otpData.allow_vote) {
+        alert("✅ Verified");
+        navigate("/user-vote");
       } else {
-        // Fallback for production (OTP sent via email/SMS)
-        const userOtp = prompt("✅ Face matched!\n\nEnter the OTP sent to your registered email:");
-
-        if (!userOtp) {
-          setLoading(false);
-          return;
-        }
-
-        const otpData = await verifyOTPAPI({
-          user_id: email,
-          otp: userOtp
-        });
-
-        if (otpData.allow_vote) {
-          alert("✅ Verification successful");
-          navigate("/user-vote");
-        } else {
-          alert("❌ Invalid OTP");
-        }
+        alert("❌ Wrong OTP");
       }
 
     } else {
@@ -138,36 +99,26 @@ function VoteAuth() {
 
   } catch (err) {
     console.error(err);
-    alert("❌ Verification failed");
+    alert("Verification failed");
   }
-
-  setLoading(false);
 };
+    
 
   return (
     <div className="auth-container">
       <div className="auth-box">
-
-        <button className="back-btn" onClick={() => navigate(-1)}>
-          ← Back
-        </button>
 
         <h2>Face Verification</h2>
 
         <video ref={videoRef} autoPlay className="camera"></video>
         <canvas ref={canvasRef} style={{ display: "none" }}></canvas>
 
-        <button onClick={startCamera}>
-          Start Camera
-        </button>
+        <button onClick={startCamera}>Start Camera</button>
+        <button onClick={captureImage}>Capture</button>
 
-        <button onClick={captureImage}>
-          Capture
-        </button>
+        {image && <img src={image} className="preview-img" />}
 
-        {image && <img src={image} alt="preview" className="preview-img" />}
-
-        <button onClick={verifyFace} disabled={loading}>
+        <button onClick={verifyFace}>
           {loading ? "Verifying..." : "Verify & Continue"}
         </button>
 
