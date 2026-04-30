@@ -1,5 +1,5 @@
 import "./Home.css";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 function Home() {
@@ -7,29 +7,37 @@ function Home() {
   const navigate = useNavigate();
   const [loggedUser, setLoggedUser] = useState(null);
 
+  // 🔥 FIXED: Only accept valid admin login
   useEffect(() => {
-  const user = localStorage.getItem("loggedUser");
+    const user = localStorage.getItem("loggedUser");
 
-  if (user) {
-    try {
-      const parsed = JSON.parse(user);
-      setLoggedUser(parsed);
-    } catch (err) {
-      console.log("Invalid localStorage data, clearing...");
-      localStorage.removeItem("loggedUser");
+    if (user) {
+      try {
+        const parsed = JSON.parse(user);
+
+        // ✅ ONLY ADMIN IS VALID
+        if (parsed.role === "admin") {
+          setLoggedUser(parsed);
+        } else {
+          // ❌ remove invalid (voter/old data)
+          localStorage.removeItem("loggedUser");
+        }
+
+      } catch {
+        localStorage.removeItem("loggedUser");
+      }
     }
-  }
-}, []);
+  }, []);
 
-  // 🔥 SINGLE ENTRY POINT
+  // 🔥 NAVIGATION FIX
   const handleStart = () => {
-    navigate("/admin-dashboard");
-  };
+    const user = localStorage.getItem("loggedUser");
 
-  const handleLogout = () => {
-    localStorage.removeItem("loggedUser");
-    setLoggedUser(null);
-    navigate("/");
+    if (!user) {
+      navigate("/admin-login");        // Not logged in
+    } else {
+      navigate("/admin-dashboard");   // Logged in as admin
+    }
   };
 
   return (
@@ -39,18 +47,6 @@ function Home() {
       <nav className="navbar">
         <div className="nav-logo">
           National Election Portal
-        </div>
-
-        <div className="nav-links">
-          {!loggedUser ? (
-            <>
-              <Link to="/admin-login">Admin Login</Link>
-            </>
-          ) : (
-            <>
-              <button onClick={handleLogout}>Logout</button>
-            </>
-          )}
         </div>
       </nav>
 
@@ -65,7 +61,6 @@ function Home() {
         <button className="primary-btn" onClick={handleStart}>
           {loggedUser ? "Go to Dashboard" : "Get Started"}
         </button>
-
       </section>
 
       {/* Features */}

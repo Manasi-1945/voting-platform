@@ -208,36 +208,40 @@ def vote(data: VoteModel):
         return {"success": False, "message": "No voter_id"}
 
     try:
+        # 🔥 get current ballot
+        ballot = ballot_db.find_one()
+
+        if not ballot:
+            return {"success": False, "message": "No election"}
+
+        ballot_id = str(ballot["_id"])
+
+        # 🔒 CHECK DOUBLE VOTE (VERY IMPORTANT)
+        existing_vote = votes.find_one({
+            "voter_id": voter_id,
+            "ballot_id": ballot_id
+        })
+
+        if existing_vote:
+            return {"success": False, "message": "Already voted"}
+
+        # 🔗 blockchain (your existing code)
         if w3 and contract:
             tx_hash = contract.functions.vote(data.candidate).transact()
             w3.eth.wait_for_transaction_receipt(tx_hash)
 
-        ballot = ballot_db.find_one({}, {"_id": 1})
-        ballot_id = str(ballot["_id"]) if ballot else "unknown"
-
-        # ✅ Step 1: store vote
+        # ✅ SAVE VOTE
         votes.insert_one({
             "ballot_id": ballot_id,
             "voter_id": voter_id,
             "candidate": data.candidate
         })
 
-        # ✅ Step 2: update user status (ADD HERE 👇)
-        result = users.update_one(
-            {"voter_id": voter_id},
-            {"$set": {"has_voted": True}}
-        )
-
-        print("Matched:", result.matched_count)
-        print("Modified:", result.modified_count)
-
         return {"success": True}
 
     except Exception as e:
         print("Error:", e)
-        return {"success": False}
-
-
+        return {"success": False, "message": str(e)}
 
         
 

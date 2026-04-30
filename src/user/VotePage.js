@@ -11,7 +11,6 @@ function VotePage() {
   const [selectedCandidate, setSelectedCandidate] = useState("");
   const [status, setStatus] = useState("");
 
-  // 🕒 FORMAT TIME TO IST
   const formatIST = (date) => {
     return new Date(date).toLocaleString("en-IN", {
       timeZone: "Asia/Kolkata",
@@ -20,10 +19,10 @@ function VotePage() {
     });
   };
 
-  // 🔥 FETCH BALLOT FROM BACKEND
   useEffect(() => {
 
-    const voterId = localStorage.getItem("loggedUser") ? JSON.parse(localStorage.getItem("loggedUser")).voter_id : null;
+    const stored = localStorage.getItem("loggedUser");
+    const voterId = stored ? JSON.parse(stored).voter_id : null;
 
     if (!voterId) {
       alert("Voter ID not found");
@@ -31,30 +30,56 @@ function VotePage() {
       return;
     }
 
+    // 🔥 FETCH BALLOTS
     fetch(`http://127.0.0.1:8000/ballot/${voterId}`)
       .then(res => res.json())
       .then(data => {
 
-        if (!data || !data.electionStartTime) {
+        console.log("BALLOT:", data);
+
+        const ballots = Array.isArray(data) ? data : data ? [data] : [];
+
+        if (ballots.length === 0) {
           alert("No election available");
           navigate("/user-home");
           return;
         }
 
-        setBallot(data);
-
-        // 🕒 STATUS CHECK
         const now = new Date();
-        const start = new Date(data.electionStartTime);
-        const end = new Date(data.electionEndTime);
 
-        if (now < start) {
-          setStatus("Voting has not started ⏳");
-        } else if (now > end) {
-          setStatus("Voting has ended ❌");
-        } else {
-          setStatus("Voting is LIVE ✅");
+        // ✅ FIND ACTIVE ELECTION
+        const active = ballots.find(b =>
+          new Date(b.electionStartTime) <= now &&
+          new Date(b.electionEndTime) >= now
+        );
+
+        if (!active) {
+          alert("No active election right now");
+          navigate("/user-home");
+          return;
         }
+
+        setBallot(active);
+
+        // ✅ STATUS
+        const start = new Date(active.electionStartTime);
+        const end = new Date(active.electionEndTime);
+
+        if (now < start) setStatus("Voting has not started ⏳");
+        else if (now > end) setStatus("Voting has ended ❌");
+        else setStatus("Voting is LIVE ✅");
+
+        // 🔐 CHECK DOUBLE VOTING (NOW CORRECT POSITION)
+        const ballotId = active._id;
+
+        fetch(`http://127.0.0.1:8000/check-voted/${voterId}/${ballotId}`)
+          .then(res => res.json())
+          .then(result => {
+            if (result.has_voted) {
+              alert("You have already voted in this election");
+              navigate("/user-home");
+            }
+          });
 
       })
       .catch(() => {
@@ -63,7 +88,6 @@ function VotePage() {
 
   }, [navigate]);
 
-  // 🔥 HANDLE VOTE
   const handleVote = async () => {
 
     if (selectedCandidate === "") {
@@ -71,20 +95,23 @@ function VotePage() {
       return;
     }
 
-    const voterId = localStorage.getItem("loggedUser") ? JSON.parse(localStorage.getItem("loggedUser")).voter_id : null;
+    const stored = localStorage.getItem("loggedUser");
+    const voterId = stored ? JSON.parse(stored).voter_id : null;
 
     try {
 
       const data = await voteAPI({
-        user_id: voterId,
+        voter_id: voterId,   // ✅ correct key
         candidate: selectedCandidate
       });
+
+      console.log("Vote Response:", data);
 
       if (data.success) {
         alert("✅ Vote submitted successfully!");
         navigate("/vote-success");
       } else {
-        alert("❌ " + (data.error || "Vote failed"));
+        alert("❌ " + (data.message || data.error));
       }
 
     } catch (err) {
@@ -96,59 +123,50 @@ function VotePage() {
   return (
     <div className="vote-container">
 
-      {ballot && (
+      {ballot ? (
         <>
           <h2>{ballot.electionType}</h2>
           <p>Ward: {ballot.ward}</p>
 
-          {/* ✅ SHOW CORRECT TIME */}
           <p>Start: {formatIST(ballot.electionStartTime)}</p>
           <p>End: {formatIST(ballot.electionEndTime)}</p>
 
-          {/* 🔥 STATUS */}
           <h3>{status}</h3>
 
-          {/* 🔥 SHOW ONLY WHEN LIVE */}
           {status === "Voting is LIVE ✅" && (
-
             <>
               <div className="candidate-grid">
 
                 {ballot.candidates.map((c, index) => (
-
                   <label key={index} className="candidate-card">
-
                     <input
                       type="radio"
                       name="candidate"
                       value={index}
-                      onChange={(e) => setSelectedCandidate(Number(e.target.value))}
+                      onChange={(e) =>
+                        setSelectedCandidate(Number(e.target.value))
+                      }
                     />
-
                     <div className="candidate-content">
                       <h3>{c.name}</h3>
                       <p>{c.party}</p>
                     </div>
-
                   </label>
-
                 ))}
 
-                {/* NOTA */}
                 <label className="candidate-card">
-
                   <input
                     type="radio"
                     name="candidate"
                     value={-1}
-                    onChange={(e) => setSelectedCandidate(Number(e.target.value))}
+                    onChange={(e) =>
+                      setSelectedCandidate(Number(e.target.value))
+                    }
                   />
-
                   <div className="candidate-content">
                     <h3>NOTA</h3>
                     <p>None of the Above</p>
                   </div>
-
                 </label>
 
               </div>
@@ -159,6 +177,8 @@ function VotePage() {
             </>
           )}
         </>
+      ) : (
+        <h3>No ballot available</h3>
       )}
 
     </div>

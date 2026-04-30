@@ -6,7 +6,7 @@ function AdminHistory() {
 
   const navigate = useNavigate();
 
-  const [ballot, setBallot] = useState(null);
+  const [ballots, setBallots] = useState([]);  // ✅ array now
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -19,13 +19,18 @@ function AdminHistory() {
         return res.json();
       })
       .then(data => {
-        console.log("BALLOT:", data);
 
-        if (!data || !data.electionStartTime) {
-          setBallot(null);
+        console.log("BALLOTS:", data);
+
+        // ✅ HANDLE BOTH CASES (array OR object)
+        if (Array.isArray(data)) {
+          setBallots(data);
+        } else if (data) {
+          setBallots([data]);
         } else {
-          setBallot(data);
+          setBallots([]);
         }
+
       })
       .catch(err => {
         console.error(err);
@@ -43,8 +48,8 @@ function AdminHistory() {
     );
   }
 
-  // ❌ NO DATA
-  if (!ballot) {
+  // ❌ EMPTY DATA
+  if (ballots.length === 0) {
     return (
       <div className="history-container">
         <h2>No election history found</h2>
@@ -52,17 +57,7 @@ function AdminHistory() {
     );
   }
 
-  // ✅ STATUS CALCULATION
-  const now = new Date();
-  const start = new Date(ballot.electionStartTime);
-  const end = new Date(ballot.electionEndTime);
-
-  let status = "Ongoing";
-
-  if (now < start) status = "Upcoming";
-  else if (now > end) status = "Completed";
-
-  // ✅ IST FORMAT
+  // 🕒 IST FORMAT
   const formatIST = (date) => {
     return new Date(date).toLocaleString("en-IN", {
       timeZone: "Asia/Kolkata",
@@ -80,15 +75,29 @@ function AdminHistory() {
 
       <h2>Election History</h2>
 
-      <div className="history-card">
+      {/* ✅ LOOP THROUGH ALL BALLOTS */}
+      {ballots.map((ballot, index) => {
 
-        <p><b>Election:</b> {ballot.electionType}</p>
-        <p><b>Ward:</b> {ballot.ward}</p>
-        <p><b>Status:</b> {status}</p>
-        <p><b>Start:</b> {formatIST(ballot.electionStartTime)}</p>
-        <p><b>End:</b> {formatIST(ballot.electionEndTime)}</p>
+        const now = new Date();
+        const start = new Date(ballot.electionStartTime);
+        const end = new Date(ballot.electionEndTime);
 
-      </div>
+        let status = "Ongoing";
+        if (now < start) status = "Upcoming";
+        else if (now > end) status = "Completed";
+
+        return (
+          <div key={index} className="history-card">
+
+            <p><b>Election:</b> {ballot.electionType}</p>
+            <p><b>Ward:</b> {ballot.ward}</p>
+            <p><b>Status:</b> {status}</p>
+            <p><b>Start:</b> {formatIST(ballot.electionStartTime)}</p>
+            <p><b>End:</b> {formatIST(ballot.electionEndTime)}</p>
+
+          </div>
+        );
+      })}
 
     </div>
   );

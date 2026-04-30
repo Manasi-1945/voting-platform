@@ -12,30 +12,52 @@ function AdminResult() {
   const [message, setMessage] = useState("");
   const [electionStatus, setElectionStatus] = useState("");
 
-  // 🔄 FETCH ELECTION STATUS
+  // 🔥 FETCH ELECTION STATUS (FIXED)
   useEffect(() => {
     fetch("http://127.0.0.1:8000/ballot/")
       .then(res => res.json())
       .then(data => {
-        if (!data || !data.electionStartTime) {
+
+        console.log("BALLOTS:", data);
+
+        // ✅ handle array or object
+        const ballots = Array.isArray(data) ? data : data ? [data] : [];
+
+        if (ballots.length === 0) {
           setElectionStatus("No election configured");
           return;
         }
+
         const now = new Date();
-        const start = new Date(data.electionStartTime);
-        const end = new Date(data.electionEndTime);
+
+        // 🔥 find active election
+        const active = ballots.find(b =>
+          new Date(b.electionStartTime) <= now &&
+          new Date(b.electionEndTime) >= now
+        );
+
+        if (!active) {
+          setElectionStatus("Completed");
+          return;
+        }
+
+        const start = new Date(active.electionStartTime);
+        const end = new Date(active.electionEndTime);
+
         if (now < start) setElectionStatus("Upcoming");
         else if (now > end) setElectionStatus("Completed");
         else setElectionStatus("Live");
+
       })
       .catch(() => setElectionStatus("No election configured"));
   }, []);
 
-  // 🔄 FETCH RESULTS
+  // 🔥 FETCH RESULTS (ONLY AFTER ELECTION ENDS)
   const fetchResults = () => {
     fetch("http://127.0.0.1:8000/results/")
       .then(res => res.json())
       .then(data => {
+
         if (data.message) {
           setMessage(data.message);
           setVotes([]);
@@ -47,22 +69,29 @@ function AdminResult() {
           setVotes(formatted);
           setMessage("");
         }
+
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Error fetching results:", err);
+        console.error(err);
         setError("Failed to load results");
         setLoading(false);
       });
   };
 
+  // ✅ ONLY FETCH WHEN NOT LIVE
   useEffect(() => {
-    fetchResults();
-    const interval = setInterval(fetchResults, 5000);
-    return () => clearInterval(interval);
-  }, []);
+    if (electionStatus !== "Live") {
+      fetchResults();
 
-  // 🏆 FIND WINNER / HANDLE TIES
+      const interval = setInterval(fetchResults, 5000);
+      return () => clearInterval(interval);
+    } else {
+      setLoading(false); // stop loading if live
+    }
+  }, [electionStatus]);
+
+  // 🏆 FIND WINNER
   let winner = "No votes yet";
   let maxVotes = -1;
 
@@ -76,13 +105,15 @@ function AdminResult() {
     const topCandidates = votes
       .filter((c) => c.votes === maxVotes)
       .map((c) => c.name);
-    winner = topCandidates.length === 1
-      ? topCandidates[0]
-      : `Tie between ${topCandidates.join(", ")}`;
+
+    winner =
+      topCandidates.length === 1
+        ? topCandidates[0]
+        : `Tie between ${topCandidates.join(", ")}`;
   }
 
   if (loading) return <h2 className="loading">Loading results...</h2>;
-  if (error)   return <h2 className="error">{error}</h2>;
+  if (error) return <h2 className="error">{error}</h2>;
 
   return (
     <div className="result-container">
