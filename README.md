@@ -170,7 +170,7 @@ Frontend runs at:
 ## 🧪 Example Workflow
 
 * Admin creates election
-* User logs in
+* User logs in with face recognition and otp
 * User votes once
 * System stores vote securely
 * Results displayed after completion
@@ -179,51 +179,12 @@ Frontend runs at:
 
 ## 🧠 Future Improvements
 
-* 🔐 OTP-based authentication
-* 🧍 Face recognition login
-* 📊 Live voting charts
-* 📱 Mobile app version
-* 🗳️ Multi-election support
+* 🔐 Alert message on voting day or before 
 
 ---
 
 ## 👩‍💻 Author
 
-**Swarda Naik**
+**Swarda Naik and Manasi Khade**
 
 ---
-
-## 📸 Screenshots
-
-*Add screenshots in `/assets` folder*
-
-```bash id="2l7k9d"
-![Voting Page](assets/voting.png)
-```
-
----
-
-## ⭐ GitHub Tips
-
-* Keep commits clean
-* Use `.env` for sensitive data
-* Add deployment link (if hosted)
-
----
-
-## 📜 License
-
-This project is for **educational purposes only**.
-
----
-
-### 🔥 Want to level this up?
-
-I can also:
-
-* Add **GitHub badges**
-* Make **resume description**
-* Prepare **viva explanation (important)**
-* Help you **deploy project**
-
-Just say 👍
